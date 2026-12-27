@@ -202,8 +202,11 @@ partial class Blackboard {
   var tiny=await Task.Run(()=>CheckParts(fishing));
   Need(F(tiny,"error").Contains("可见面积太小"),"主角太小 "+F(tiny,"error"));
   fishing.Parts[0].Source="E(300,240,110,140,'red');rod(442,351,565,6)";
+  fishing.Parts[0].Source="(ctx, t) => {"+fishing.Parts[0].Source+"};";
+  fishing.Parts[1].Source="function(ctx,t){\n"+sky+"\n}";
   var working=await Task.Run(()=>CheckParts(fishing));
   Need(F(working,"error")==""&&F(working,"image").Length>5000,"钓具 "+F(working,"error"));
+  log.Add("组装 · 双参数匿名环境函数与双参数箭头主体保留画笔、时间和绘制工具");
   log.Add("交互动画 · 三屏取帧与接触点控制，拦截面积过小的主角");
   foreach(var task in new[]{"做一个鹈鹕钓鱼的html动画","做一个白猫在夕阳下的湖边木码头持竿钓鱼的HTML动画。白猫戴黄色渔夫帽，浮漂下沉后提竿钓起鱼。","做一个小熊坐船的HTML动画","做一个小兔在湖边挥手的html动画"}){
    editor.Text=task;var composition=PlanFor(Draft());

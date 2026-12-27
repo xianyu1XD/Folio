@@ -230,8 +230,8 @@ function bindForm(solve){
  form.onsubmit=submit
 }
 function compileLayer(key,s,kit,rod,seconds){
- // Some providers emit the complete callable rather than its body. Normalize only this exact signature.
- const wrap=/^\s*(?:\/\/PLAN [^\n]*\n\s*)?(?:function\s*(?:[a-zA-Z_$][\w$]*)?\s*\(\s*ctx\s*,\s*t\s*,\s*b\s*\)|\(\s*ctx\s*,\s*t\s*,\s*b\s*\)\s*=>)\s*\{([\s\S]*)\}\s*;?\s*$/.exec(s)
+ // Some providers emit the complete callable rather than its body. Only unwrap (ctx,t) and (ctx,t,b); retain the outer frame and injected helpers.
+ const wrap=/^\s*(?:\/\/PLAN [^\n]*\n\s*)?(?:function\s*(?:[a-zA-Z_$][\w$]*)?\s*\(\s*ctx\s*,\s*t\s*(?:,\s*b\s*)?\)|\(\s*ctx\s*,\s*t\s*(?:,\s*b\s*)?\)\s*=>)\s*\{([\s\S]*)\}\s*;?\s*$/.exec(s)
  if(wrap)s=wrap[1]
  const init=kit?'const T='+seconds+',q=t%T,phase=q/T;const __draw=motionKit(ctx,t,'+!!rod+'),{P,E,L,G,R,grad,ease,ripple,rod}=__draw;':''
  const src='function(ctx,t,b){'+init+'\n'+(rod?'try':'')+'{\n'+s+'\n}'+(rod?'finally{__draw.check()}':'')+'\n}'
