@@ -57,9 +57,9 @@ partial class Blackboard {
   Need(files.Count==2&&Q<WrapPanel>("attachments").Children.Count==2,"attachment dedup");
   files.Clear();DrawFiles();
   Need(Unprotect(Protect("中文\n\"test\""))=="中文\n\"test\"","DPAPI");
-  var scenarios=new List<string>{"staged","badquote","missing","duplicate","badcheck","block","repair","exhaust","conflict","noconflict","mismatch","stop","quick","code","quickblock","malformed","A","B","veto","nochoice","noConditions","same","missingCase","repeatCase","fail","unknown","badId","noEvidence","fix","limit","badSession","blockedExec","blockedPlan","badJSON","emptyReason","emptyBasis","emptyRule","emptyTest","allOptions","issues"};
+  var scenarios=new List<string>{"staged","badquote","missing","duplicate","badcheck","block","repair","exhaust","conflict","noconflict","mismatch","stop","quick","code","quickblock","malformed","plainreply","badmarker","A","B","veto","nochoice","noConditions","same","missingCase","repeatCase","fail","unknown","badId","noEvidence","fix","limit","badSession","blockedExec","blockedPlan","badJSON","emptyReason","emptyBasis","emptyRule","emptyTest","allOptions","issues"};
   foreach(var test in scenarios){
-   bool direct=new[]{"quick","code","quickblock","malformed"}.Contains(test);
+   bool direct=new[]{"quick","code","quickblock","malformed","plainreply","badmarker"}.Contains(test);
    bool deep=scenarios.IndexOf(test)<scenarios.IndexOf("quick")||test=="replay"||test=="allOptions";
    Modes(deep?Standard:direct?Quick:Complex);
    Q<CheckBox>("repair").IsChecked=new[]{"repair","exhaust","fix","limit","unknown","allOptions"}.Contains(test);
@@ -95,8 +95,8 @@ partial class Blackboard {
       answer=Json().Serialize(new {audit=new[]{new {check=test=="badcheck"?2:1,result=test=="block"||test=="exhaust"||(test=="repair"||test=="allOptions")&&au==1?"FAIL":"PASS",evidence="已核对"}},issues=new string[0]});
      }else if(agent=="codex")Need(sid==owner,"lost execution session");
     }else if(direct){
-     Need(agent==(test=="code"?"codex":"dsh")&&msg.Contains("验收要求")&&msg.Contains("ui.xaml"),"wrong quick route");
-     answer=test=="quickblock"?"缺少参考图\nFOLIO_STATUS: BLOCKED":test=="malformed"?"无状态":"单次交付\nFOLIO_STATUS: READY";
+     Need(agent==(test=="code"?"codex":"dsh")&&(test=="plainreply"||test=="badmarker"||msg.Contains("验收要求")&&msg.Contains("ui.xaml")),"wrong quick route");
+     answer=test=="plainreply"?"第一段正文。\n第二段正文。":test=="badmarker"?"说明\nFOLIO_STATUS: READY\n多余文字":test=="quickblock"?"缺少参考图\nFOLIO_STATUS: BLOCKED":test=="malformed"?"无状态":"单次交付\nFOLIO_STATUS: READY";
     }else if(n==1){
      Need(agent=="codex"&&msg.Contains("只读"),"planning");
      answer=Json().Serialize(new {checks=new[]{"保持数据"},A=new {method="增量",basis=test=="emptyBasis"?"暂无依据":"依据甲",risk="风险甲",cost="低"},B=new {method=test=="same"?"增量":"全量",basis="依据乙",risk="风险乙",cost="高"}});
@@ -124,7 +124,7 @@ partial class Blackboard {
     return new {orcaSessionId=sid,agent=agent,state="done",entries=new[]{new {role="user",text=msg},new {role="assistant",text=answer}}};
    };
    var fake=mock;mock=a=>Json().DeserializeObject(Json().Serialize(fake(a)));
-   editor.Text=deep?"甲":"网页";if(direct){criteria.Text="验收要求";Attach(new[]{IOPath.Combine(root,"ui.xaml")});}
+   editor.Text=deep?"甲":"网页";if(direct&&test!="plainreply"&&test!="badmarker"){criteria.Text="验收要求";Attach(new[]{IOPath.Combine(root,"ui.xaml")});}
    bool manual=test=="staged"||test=="B";Q<CheckBox>("confirmPlan").IsChecked=manual;
    var flow=Begin();
    if(manual){
@@ -139,6 +139,19 @@ partial class Blackboard {
     direct||test=="same"||test=="blockedPlan"||test=="badJSON"?1:test=="missingCase"||test=="repeatCase"||test=="emptyTest"?2:
     test=="veto"||test=="nochoice"||test=="noConditions"||test=="emptyReason"||test=="emptyRule"||test=="emptyBasis"?3:test=="blockedExec"||test=="badSession"?4:test=="fix"||test=="limit"?7:5;
    bool pass=new[]{"staged","repair","conflict","noconflict","quick","code","A","B","fix","replay","allOptions"}.Contains(test);
+   if(test=="plainreply"){
+    Need(n==1&&run.State==Replied&&Result(run)=="第一段正文。\n第二段正文。"&&run.Error=="","plain reply "+run.Error);
+    Need(Q<Button>("copy").Visibility==Visibility.Visible&&Q<Button>("resultTab").Content.ToString()=="模型回复","reply UI");
+    var old=Json().Deserialize<Record>(Json().Serialize(run));old.State="已暂停";old.Error=OldStatusError;
+    old.Criteria="@包含 要求";RestoreReply(old);Need(Result(old)=="","criteria bypass");
+    old.Criteria="";old.Files=new[]{"a.txt"};RestoreReply(old);Need(Result(old)=="","attachment bypass");
+    old.Files=new string[0];old.Mode=Complex;RestoreReply(old);Need(Result(old)=="","handoff bypass");
+    old.Mode=Quick;old.Error="transport";RestoreReply(old);Need(Result(old)=="","transport bypass");
+    old.Error=OldStatusError;RestoreReply(old);RestoreReply(old);
+    Need(old.State==Replied&&Result(old)==Result(run),"saved reply");
+    Render("PlainReply",1150,810);
+    report.Add("简单档缺标记 · 原文展示、单次调用、历史恢复与验收隔离");reading=false;Display();continue;
+   }
    if(!pass)Need(Result(run)=="","failed task delivered "+test);
    if(pass&&!deep)Need(Result(run)==(direct?"单次交付":(test=="fix"?"修正版":"交付")+picked),"wrong result "+test+" "+run.Error);
    if(!deep&&!direct)Need(run.Events.Count(x=>x.Model==2)<=1,"Claude called twice");

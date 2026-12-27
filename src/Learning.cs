@@ -134,7 +134,7 @@ partial class Blackboard {
   bool retry=r.Events.Any(e=>Regex.IsMatch(e.Name??"","修正|返工|重做"))||r.Checks.Contains("未通过 · ")||r.Checks.Contains("失败 · ");
   bool evidence=done&&(!String.IsNullOrWhiteSpace(r.Checks)||r.Events.Any(e=>e.Seat==Review&&e.Raw!=null)||!r.Adaptive&&(Kind(r)==Standard||Kind(r)==Complex));
   var sample=new Sample{Key=r.Id,Space=SpaceOf(r),Group=Family(r),Strategy=Strategy(r),Lead=LeadKey(r),
-   Complete=done,Measured=evidence||!done,First=evidence&&!retry,Repair=retry,Assisted=calls.Any(e=>e.Seat==Research||e.Seat==Judge),
+   Complete=done,Measured=evidence||(!done&&r.State!=Replied),First=evidence&&!retry,Repair=retry,Assisted=calls.Any(e=>e.Seat==Research||e.Seat==Judge),
    Accepted=evidence,Seconds=(r.Finished-r.Started)/1e7,Calls=calls.Count,Cost=Estimate(calls),
    Input=calls.Sum(e=>(long)e.InputTokens),Output=calls.Sum(e=>(long)e.OutputTokens),Unknown=calls.Count(e=>e.InputTokens==0||e.OutputTokens==0)};
   journal.Stats.RemoveAll(x=>x.Key==sample.Key);

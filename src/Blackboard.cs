@@ -33,6 +33,7 @@ partial class Blackboard {
  void Restore(){
   Directory.CreateDirectory(local);
   try{if(File.Exists(vault)){var data=File.ReadAllBytes(vault);records=Json().Deserialize<List<Record>>(Unprotect(data));vaultStamp=Digest(data);}
+   foreach(var r in records)RestoreReply(r);
    foreach(var r in records)if(r.State=="执行中"||r.State=="等待确认"){r.State="已中断";r.Error="上次退出时任务未完成，请核对执行记录和本机产物。";}
   }catch{saveError="无法打开旧历史，已暂停写入。";records=new List<Record>();}
   try{preferred=File.ReadAllText(IOPath.Combine(local,"workspace.txt"));}catch{}
@@ -275,7 +276,7 @@ partial class Blackboard {
    var from=run;New(from);
    if(!reading&&CanResume(from)&&!editor.Text.StartsWith("复用："))editor.Text="复用："+editor.Text;
   });
-  Click("copy",()=>{try{Clipboard.SetText(Result(run));Q<TextBlock>("warning").Text="已复制最终结果。";}catch{MessageBox.Show(w,"剪贴板被占用。");}});
+  Click("copy",()=>{try{Clipboard.SetText(Result(run));Q<TextBlock>("warning").Text=run.State==Replied?"已复制模型回复。":"已复制最终结果。";}catch{MessageBox.Show(w,"剪贴板被占用。");}});
   Click("export",Export);
   Click("remove",()=>{if(MessageBox.Show(w,"删除这条本机记录及仅供它使用的粘贴截图？Orca 会话和源文件将保留。","删除记录",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)==MessageBoxResult.Yes){records.Remove(run);Save();foreach(var file in run.Files)ReleaseClip(file);reading=false;Display();}});
   editor.TextChanged+=(s,e)=>Sync();criteria.TextChanged+=(s,e)=>Sync();

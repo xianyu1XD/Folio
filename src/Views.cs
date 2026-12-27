@@ -150,7 +150,7 @@ partial class Blackboard {
   string activity=run.Id+"-"+run.Events.Count+"-"+run.State;
   PaintReader(change||lastActivity!=activity&&tab==1);lastActivity=activity;
   var warning=Q<TextBlock>("warning");
-  warning.Text=saveError+(run.Error!=""?"后续调用已停止。可展开执行记录核对已有成果。":gate?"已停在实施前。确认后才会发送下一步。":busy?(stopped?"正在停止，等待当前请求返回…":"切换标签可查看前序成果。Orca 中如有授权提示，请先处理。"):
+  warning.Text=saveError+(run.State==Replied?"已收到模型回复，未验收。请自行核对内容和执行结果。":run.Error!=""?"后续调用已停止。可展开执行记录核对已有成果。":gate?"已停在实施前。确认后才会发送下一步。":busy?(stopped?"正在停止，等待当前请求返回…":"切换标签可查看前序成果。Orca 中如有授权提示，请先处理。"):
    run.Artifact!=null?BudgetNote(run)+(run.VisionProof!=null?" · 成品图复核通过":" · 双屏验收通过"):run.Batch=="本机构建与测试"?BudgetNote(run):!String.IsNullOrEmpty(run.Batch)?BudgetNote(run)+"。"+run.Checks:run.Adaptive?(run.Checks==""?"未指定本机检查。":"本机检查已通过。")+(run.Events.Any(x=>x.Seat==Review)?"已独立复核。":"未独立复核。"):kind==Standard?"验收清单已通过。关键数字与实际文件建议抽查。":kind==Complex?"已按选定方案完成独立验证。":kind==Quick?"单轮交付，未经独立审查。":"已完成本次协作。");
   warning.Foreground=B(run.Error!=""||saveError!=""?"#FC9A94":muted);warning.ToolTip=run.Error!=""?run.Error:warning.Text;
   PinButton();
@@ -169,7 +169,7 @@ partial class Blackboard {
   string[] titles={"resultTab","processTab","original"};
   for(int i=0;i<titles.Length;i++){
    var b=Q<Button>(titles[i]);b.Background=B(i==tab?"#383352":"Transparent");b.Foreground=B(i==tab?"#E5DDFF":muted);
-   if(i==0)b.Visibility=Show(final!="");
+   if(i==0){b.Visibility=Show(final!="");b.Content=run.State==Replied?"模型回复":"交付结果";}
   }
   Q<Button>("processTab").Content="执行记录  "+run.Events.Count;
   if(tab==1&&(run.Trace!=""||run.Checks!="")){
@@ -177,8 +177,8 @@ partial class Blackboard {
   }
   if(tab==0){
    var doc=new StackPanel();var h=new DockPanel();
-   var check=Badge(Icon("\uE73E",13,green),"#1F3F3A",25,13);check.Margin=new Thickness(0,0,10,0);h.Children.Add(check);
-   h.Children.Add(Label("交付结果",17,ink,true));var x=Delivery(run);
+   bool reply=run.State==Replied;var check=reply?Badge(Icon("\uE8BD",13,blue),"#302B46",25,13):Badge(Icon("\uE73E",13,green),"#1F3F3A",25,13);check.Margin=new Thickness(0,0,10,0);h.Children.Add(check);
+   h.Children.Add(Label(reply?"模型回复 · 未验收":"交付结果",17,ink,true));var x=Delivery(run);
    var who=Label(x==null?"":ShortName(x),13,muted);who.HorizontalAlignment=HorizontalAlignment.Right;h.Children.Add(who);doc.Children.Add(h);
    FrameworkElement answer=TableView(final)??(String.IsNullOrEmpty(run.Batch)?Formatted(final):Selectable(Cut(final,14000)+(final.Length>14000?"\n仅预览前 14000 字，复制或保存可取得全文。":""),14));answer.Margin=new Thickness(0,13,0,0);doc.Children.Add(answer);
    host.Children.Add(Block(doc,"#1B1D29",grey,15,new Thickness(23,20,23,23)));
@@ -237,6 +237,7 @@ partial class Blackboard {
   return card;
  }
  static Entry Delivery(Record r){
+  if(r.State==Replied)return PlainReply(r)?r.Events[0]:null;
   if(r.State!="已完成")return null;
   string kind=Kind(r);
   if(r.Adaptive)return r.AnswerIndex>=0&&r.AnswerIndex<r.Events.Count?r.Events[r.AnswerIndex]:null;

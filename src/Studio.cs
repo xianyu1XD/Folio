@@ -236,7 +236,7 @@ partial class Blackboard {
    var phase=p;var seat=phase.Seat;var actor=r==null?Resolve(kind,seat,ActorKey(kind,seat)):Who(r,seat);
    int idx=Array.IndexOf(recipe.Phases,p);
    var entry=r==null?null:r.Events.LastOrDefault(e=>idx<0?e.Seat==Judge:e.Step==idx&&(kind!=Standard||e.Seat!=Judge&&e.Name!="争议判断"));
-   bool current=r!=null&&entry!=null&&entry==r.Events.LastOrDefault()&&r.State!="已完成"&&r.State!="等待确认";
+   bool current=r!=null&&entry!=null&&entry==r.Events.LastOrDefault()&&r.State!="已完成"&&r.State!=Replied&&r.State!="等待确认";
    bool done=entry!=null&&entry.Raw!=null&&!current;
    bool pending=r!=null&&entry==null&&r.State!="执行中"&&r.State!="等待确认";
    var wrap=new Grid{Height=compact?(phases.Count>5?37:42):55};
