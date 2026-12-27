@@ -1,0 +1,140 @@
+﻿<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="Folio · 模型设置" WindowStyle="None" ResizeMode="NoResize" Width="782" Height="684" MinWidth="685" MinHeight="490" WindowStartupLocation="CenterOwner"
+ Background="#12131C" Foreground="#F0F1FB" FontFamily="Segoe UI, Microsoft YaHei UI" FontSize="14" UseLayoutRounding="True" ShowInTaskbar="False">
+ <Window.Resources>
+  <Style TargetType="Button">
+   <Setter Property="Foreground" Value="#CFD1E0"/><Setter Property="Padding" Value="16,9"/><Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Background" Value="Transparent"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+    <Border Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" CornerRadius="8"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsMouseOver" Value="True"><Setter Property="Opacity" Value=".8"/></Trigger>
+     <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".42"/></Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style TargetType="ComboBox">
+   <Setter Property="MinHeight" Value="32"/><Setter Property="Padding" Value="8,5"/>
+   <Setter Property="Background" Value="#191A23"/><Setter Property="BorderBrush" Value="#3C3E51"/>
+   <Setter Property="Foreground" Value="#F0F1FB"/><Setter Property="VerticalContentAlignment" Value="Center"/>
+  </Style>
+  <Style x:Key="level" TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
+   <Setter Property="Template">
+    <Setter.Value><ControlTemplate TargetType="ComboBox">
+     <Grid>
+      <ToggleButton Focusable="False" ClickMode="Press" Cursor="Hand" IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+       <ToggleButton.Template>
+        <ControlTemplate TargetType="ToggleButton">
+         <Border Name="face" CornerRadius="7" Background="#212330" BorderBrush="#3C3E51" BorderThickness="1">
+          <Path Data="M 0 0 L 4 4 L 8 0" Stroke="#B0B4C8" StrokeThickness="1.4" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,12,0"/>
+         </Border>
+         <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="face" Property="BorderBrush" Value="#B5A8FD"/></Trigger>
+          <Trigger Property="IsChecked" Value="True"><Setter TargetName="face" Property="BorderBrush" Value="#AE9DF5"/></Trigger>
+         </ControlTemplate.Triggers>
+        </ControlTemplate>
+       </ToggleButton.Template>
+      </ToggleButton>
+      <ContentPresenter Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}" IsHitTestVisible="False" VerticalAlignment="Center" Margin="11,4,26,4"/>
+      <Popup Name="PART_Popup" Placement="Bottom" IsOpen="{TemplateBinding IsDropDownOpen}" AllowsTransparency="True" Focusable="False">
+       <Border Background="#1E202C" Padding="5" CornerRadius="8" BorderThickness="1" BorderBrush="#404356" MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}">
+        <ScrollViewer MaxHeight="246"><ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/></ScrollViewer>
+       </Border>
+      </Popup>
+     </Grid>
+     <ControlTemplate.Triggers>
+      <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".55"/></Trigger>
+     </ControlTemplate.Triggers>
+    </ControlTemplate></Setter.Value>
+   </Setter>
+  </Style>
+  <Style TargetType="ComboBox" x:Key="editModel" BasedOn="{StaticResource {x:Type ComboBox}}">
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ComboBox">
+    <Grid>
+     <Border Name="surface" Background="#1E202C" BorderBrush="#393B4A" BorderThickness="1" CornerRadius="7" Padding="10,5,40,5">
+      <TextBox x:Name="PART_EditableTextBox" Background="Transparent" BorderThickness="0" CaretBrush="#A89AF2" VerticalContentAlignment="Center"/>
+     </Border>
+     <ToggleButton HorizontalAlignment="Right" Width="37" Focusable="False" IsChecked="{Binding IsDropDownOpen,Mode=TwoWay,RelativeSource={RelativeSource TemplatedParent}}" ClickMode="Press" Cursor="Hand">
+      <ToggleButton.Template><ControlTemplate TargetType="ToggleButton"><Border Background="Transparent"><Path Data="M0 0 L5 5 L10 0" Stroke="#A9B1C2" StrokeThickness="1.4" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border></ControlTemplate></ToggleButton.Template>
+     </ToggleButton>
+     <Popup x:Name="PART_Popup" Placement="Bottom" IsOpen="{TemplateBinding IsDropDownOpen}" AllowsTransparency="True" Focusable="False">
+      <Border Background="#1E202C" Padding="5" CornerRadius="8" BorderThickness="1" BorderBrush="#383C4E" MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}">
+       <ScrollViewer MaxHeight="244"><ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/></ScrollViewer>
+      </Border>
+     </Popup>
+    </Grid>
+    <ControlTemplate.Triggers><Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="surface" Property="BorderBrush" Value="#A69BE7"/></Trigger></ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style TargetType="TextBox"><Setter Property="Foreground" Value="#F0F0FB"/><Setter Property="CaretBrush" Value="#B9AAFF"/></Style>
+  <Style TargetType="PasswordBox"><Setter Property="Foreground" Value="#F0F0FB"/><Setter Property="CaretBrush" Value="#B9AAFF"/></Style>
+  <Style TargetType="ComboBoxItem">
+   <Setter Property="Foreground" Value="#E1E4F6"/>
+   <Setter Property="Background" Value="Transparent"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ComboBoxItem">
+    <Border Name="item" Background="{TemplateBinding Background}" Padding="10,7" CornerRadius="6"><ContentPresenter/></Border>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsSelected" Value="True"><Setter TargetName="item" Property="Background" Value="#383451"/></Trigger>
+     <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="item" Property="Background" Value="#484263"/></Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+   <Setter Property="Padding" Value="9,5"/><Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+  </Style>
+  <Style TargetType="TextBlock"><Setter Property="VerticalAlignment" Value="Center"/></Style>
+  <Style x:Key="small" TargetType="TextBlock"><Setter Property="FontSize" Value="13"/><Setter Property="Foreground" Value="#AAAFC6"/><Setter Property="VerticalAlignment" Value="Center"/></Style>
+  <Style x:Key="box" TargetType="Border"><Setter Property="Background" Value="#1B1C27"/><Setter Property="CornerRadius" Value="14"/><Setter Property="BorderBrush" Value="#303241"/><Setter Property="BorderThickness" Value="1"/><Setter Property="Padding" Value="20,16"/></Style>
+ </Window.Resources>
+ <Border Background="#12131C" BorderThickness="1" BorderBrush="#383A4B" Padding="24,19,24,18"><Grid>
+  <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+  <DockPanel Name="head" Background="Transparent">
+   <TextBlock Text="模型设置" FontSize="23" FontWeight="Bold"/>
+   <Button Name="moreModels" Content="＋ 接入更多模型" Background="#1E202C" Foreground="#B8A8F6" Padding="13,8" HorizontalAlignment="Right"/>
+  </DockPanel>
+  <Border Grid.Row="1" Background="#0C0D15" CornerRadius="11" Padding="4" Margin="0,14,0,13">
+   <UniformGrid Rows="1"><Button Name="tab0" Content="Codex"/><Button Name="tab1" Content="DeepSeek"/><Button Name="tab2" Content="Claude"/></UniformGrid>
+  </Border>
+  <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+   <StackPanel Name="form">
+    <Border Style="{StaticResource box}">
+     <StackPanel>
+      <DockPanel><TextBlock Text="模型与思考强度" FontWeight="SemiBold" FontSize="16"/>
+       <Button Name="refreshList" HorizontalAlignment="Right" Content="刷新模型列表" Foreground="#BDAAFF" Padding="2,1" FontSize="13"/></DockPanel>
+      <ComboBox Name="models" Style="{StaticResource editModel}" IsEditable="True" IsTextSearchEnabled="False" Margin="0,11,0,9" MaxDropDownHeight="235" ToolTip="选择模型，或输入服务商的模型 ID"/>
+      <UniformGrid Rows="1">
+       <StackPanel Margin="0,0,8,0"><TextBlock Text="简单 · 快速直达" Style="{StaticResource small}" Margin="1,0,0,6"/><ComboBox Style="{StaticResource level}" Name="effort0"/></StackPanel>
+       <StackPanel Margin="4,0,4,0"><TextBlock Text="中等 · 分阶段验收" Style="{StaticResource small}" Margin="1,0,0,6"/><ComboBox Style="{StaticResource level}" Name="effort1"/></StackPanel>
+       <StackPanel Margin="8,0,0,0"><TextBlock Text="复杂 · 方案攻坚" Style="{StaticResource small}" Margin="1,0,0,6"/><ComboBox Style="{StaticResource level}" Name="effort2"/></StackPanel>
+      </UniformGrid>
+      <TextBlock Name="modelHint" Style="{StaticResource small}" TextWrapping="Wrap" Margin="1,10,0,0"/>
+     </StackPanel>
+    </Border>
+    <Border Style="{StaticResource box}" Margin="0,12,0,0">
+     <StackPanel>
+      <DockPanel><TextBlock Text="API 连接" FontSize="16" FontWeight="SemiBold"/><TextBlock Name="protocol" Style="{StaticResource small}" HorizontalAlignment="Right"/></DockPanel>
+      <Grid Name="connectionFields" Margin="0,12,0,0">
+       <Grid.ColumnDefinitions><ColumnDefinition Width="85"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+       <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="10"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+       <TextBlock Text="接口地址" Foreground="#C6C9DA"/>
+       <Border Grid.Column="1" Grid.ColumnSpan="2" CornerRadius="7" BorderBrush="#3C3E51" BorderThickness="1" Padding="8,6">
+        <TextBox Name="address" BorderThickness="0" Background="Transparent" VerticalContentAlignment="Center" MaxLength="500"/>
+       </Border>
+       <TextBlock Grid.Row="2" Text="API Key" Foreground="#C6C9DA"/>
+       <Border Grid.Row="2" Grid.Column="1" CornerRadius="7" BorderBrush="#3C3E51" BorderThickness="1" Padding="8,6">
+        <Grid><TextBlock Name="keyHint" Foreground="#9198B1" FontSize="13" IsHitTestVisible="False"/><PasswordBox Name="secret" Background="Transparent" BorderThickness="0" VerticalContentAlignment="Center" MaxLength="4096"/></Grid>
+       </Border>
+       <ComboBox Name="auth" Style="{StaticResource level}" Grid.Row="2" Grid.Column="2" MinWidth="114" Margin="10,0,0,0" ToolTip="Claude 请求的认证方式"/>
+      </Grid>
+      <TextBlock Name="apiNote" Style="{StaticResource small}" Margin="1,11,0,0" TextWrapping="Wrap" LineHeight="20"/>
+     </StackPanel>
+    </Border>
+    <TextBlock Name="feedback" Foreground="#FFA991" TextWrapping="Wrap" Margin="5,9,0,4" FontSize="13"/>
+   </StackPanel>
+  </ScrollViewer>
+  <DockPanel Grid.Row="3" LastChildFill="False" Margin="0,10,0,0">
+   <Button Name="resetModel" Content="跟随 Orca" Padding="9,8" ToolTip="恢复当前模型和思考强度为自动，不更改 API"/>
+   <Button Name="undo" Content="还原上次接口配置" Padding="10,8"/>
+   <Button Name="apply" Content="保存设置" DockPanel.Dock="Right" Background="#8067DB" Foreground="White" FontWeight="SemiBold" MinWidth="113"/>
+   <Button Name="cancel" Content="关闭" DockPanel.Dock="Right" Margin="0,0,9,0"/>
+  </DockPanel>
+ </Grid></Border>
+</Window>

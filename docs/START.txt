@@ -1,0 +1,16 @@
+Folio Community 1.0.0-rc.1   /   Windows x64
+
+解压到自己的文件夹，双击 Folio.exe。需要 .NET Framework 4.8。此候选版尚未签名。
+首次打开无需密钥。保留默认的中等档，点「汇总订单」，再按 Ctrl + Enter。
+长街应为 300.00，北岸应为 343.50，南山应为 196.30。还可以试试整理 JSON 和计算折扣。
+
+Ctrl + N 新建任务    Ctrl + F 搜索记录    Ctrl + V 粘贴文件或图片
+
+在「模型设置」填写兼容 Chat Completions 的地址、API Key 和模型 ID。
+按服务支持情况选填思考强度。简单档默认选择 DeepSeek，中等档默认由 Codex 主办。
+顶部刷新用于连接 Orca。访问项目文件需要 Orca 代理或适用的本机工具。
+查看随包的 DEPENDENCIES.md 了解 Office、浏览器和编译所需组件。
+
+调用模型会发送任务材料，可能产生费用。构建和测试会运行项目代码。仅选择可信服务与可信项目。
+数据保存在 %LOCALAPPDATA%\FolioCommunity。工作区内的成品和导出文件需自行保护。
+移除应用前先备份需要的作品，退出后再处理上述目录。详见 SECURITY.md。

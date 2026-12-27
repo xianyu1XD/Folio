@@ -1,0 +1,281 @@
+﻿<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="Folio Community · 任务空间" Width="1296" Height="850" MinWidth="900" MinHeight="632" WindowStartupLocation="CenterScreen" WindowStyle="None"
+ Background="#101117" Foreground="#F1F1F8" FontFamily="Segoe UI, Microsoft YaHei UI" FontSize="14" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display" AllowDrop="True">
+ <Window.Resources>
+  <Style TargetType="Button">
+   <Setter Property="Padding" Value="10,8"/><Setter Property="Foreground" Value="#C3C5D4"/><Setter Property="Background" Value="Transparent"/><Setter Property="BorderBrush" Value="Transparent"/>
+   <Setter Property="BorderThickness" Value="0"/><Setter Property="Cursor" Value="Hand"/><Setter Property="HorizontalContentAlignment" Value="Center"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+    <Grid>
+     <Border CornerRadius="9" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"/>
+     <Border Name="ink" IsHitTestVisible="False" Background="#1AFFFFFF" Opacity="0" CornerRadius="9"/>
+     <ContentPresenter Margin="{TemplateBinding Padding}" VerticalAlignment="Center" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"/>
+     <Border Name="focusRing" Visibility="Collapsed" BorderThickness="1" BorderBrush="#AB9AFB" CornerRadius="9" IsHitTestVisible="False"/>
+    </Grid>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="ink" Property="Opacity" Value=".65"/></Trigger>
+     <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="focusRing" Property="Visibility" Value="Visible"/></Trigger>
+     <Trigger Property="IsPressed" Value="True"><Setter Property="Opacity" Value=".78"/></Trigger>
+     <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".46"/><Setter Property="Cursor" Value="Arrow"/></Trigger>
+      <MultiTrigger><MultiTrigger.Conditions><Condition Property="Tag" Value="action"/><Condition Property="IsEnabled" Value="False"/></MultiTrigger.Conditions><Setter Property="Opacity" Value=".75"/></MultiTrigger>
+   </ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style TargetType="Button" x:Key="primary" BasedOn="{StaticResource {x:Type Button}}">
+   <Setter Property="Background" Value="#7764CE"/><Setter Property="Foreground" Value="White"/><Setter Property="FontWeight" Value="SemiBold"/>
+  </Style>
+  <Style TargetType="TextBox">
+   <Setter Property="Foreground" Value="#F3F4FA"/><Setter Property="CaretBrush" Value="#C1B6FF"/>
+   <Setter Property="Background" Value="Transparent"/><Setter Property="BorderThickness" Value="0"/><Setter Property="SelectionBrush" Value="#7765CA"/>
+   <Setter Property="TextWrapping" Value="Wrap"/><Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
+   <Setter Property="AcceptsReturn" Value="True"/><Setter Property="Padding" Value="0,2"/>
+  </Style>
+  <Style TargetType="CheckBox">
+   <Setter Property="Foreground" Value="#C2C3D2"/><Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="CheckBox">
+    <DockPanel Background="Transparent" LastChildFill="True">
+     <Border Name="track" DockPanel.Dock="Right" Width="32" Height="19" CornerRadius="10" Background="#404250" Margin="7,0,0,0">
+      <Ellipse Name="dot" Width="13" Height="13" Margin="3" Fill="#E2E3F2" HorizontalAlignment="Left"/>
+     </Border><ContentPresenter VerticalAlignment="Center"/>
+    </DockPanel>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsChecked" Value="True"><Setter TargetName="track" Property="Background" Value="#9983F2"/><Setter TargetName="dot" Property="Fill" Value="White"/><Setter TargetName="dot" Property="HorizontalAlignment" Value="Right"/></Trigger>
+     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="track" Property="Opacity" Value=".82"/></Trigger>
+     <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="track" Property="BorderBrush" Value="#D5CAFF"/><Setter TargetName="track" Property="BorderThickness" Value="1"/></Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style x:Key="icon" TargetType="TextBlock"><Setter Property="FontFamily" Value="Segoe Fluent Icons, Segoe MDL2 Assets"/><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="FontSize" Value="15"/></Style>
+  <Style x:Key="win" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Setter Property="FontFamily" Value="Segoe Fluent Icons, Segoe MDL2 Assets"/><Setter Property="FontSize" Value="11"/><Setter Property="Height" Value="32"/><Setter Property="Width" Value="38"/></Style>
+  <Style x:Key="{x:Type ScrollBar}" TargetType="ScrollBar">
+   <Setter Property="Width" Value="10"/><Setter Property="Background" Value="Transparent"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ScrollBar">
+    <Grid Background="Transparent" Margin="2,0,0,0">
+     <Track Name="PART_Track" IsDirectionReversed="True" Focusable="False">
+      <Track.DecreaseRepeatButton><RepeatButton Command="ScrollBar.PageUpCommand" Opacity="0" Focusable="False"/></Track.DecreaseRepeatButton>
+      <Track.Thumb><Thumb MinHeight="21"><Thumb.Template><ControlTemplate TargetType="Thumb">
+       <Border Name="scrollGrip" CornerRadius="4" Margin="5,0,3,0" Background="#383A4C"/>
+       <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="scrollGrip" Property="Background" Value="#6D6D85"/></Trigger></ControlTemplate.Triggers>
+      </ControlTemplate></Thumb.Template></Thumb></Track.Thumb>
+      <Track.IncreaseRepeatButton><RepeatButton Command="ScrollBar.PageDownCommand" Opacity="0" Focusable="False"/></Track.IncreaseRepeatButton>
+     </Track>
+    </Grid>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style TargetType="ToolTip"><Setter Property="Background" Value="#303141"/><Setter Property="Foreground" Value="White"/><Setter Property="BorderThickness" Value="0"/><Setter Property="Padding" Value="11,8"/><Setter Property="FontSize" Value="13"/><Setter Property="MaxWidth" Value="390"/></Style>
+ </Window.Resources>
+<Grid Name="frame" Background="#101117">
+ <Grid.ColumnDefinitions><ColumnDefinition Width="248"/><ColumnDefinition/></Grid.ColumnDefinitions>
+ <Border Background="#0D0E14" BorderBrush="#242632" BorderThickness="0,0,1,0">
+  <Grid Name="rail" Margin="17,0,17,17">
+   <Grid.RowDefinitions><RowDefinition Height="79"/><RowDefinition Height="43"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+   <Grid Name="brand" Background="Transparent">
+    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="8,0,0,0">
+     <Viewbox Width="34" Height="34"><Canvas Width="36" Height="36">
+      <Path Fill="#C9C0FF" Data="M3 28 L3 11 Q3 8 6 7 L26 1 26 9 11 14 11 25Z"/>
+      <Path Fill="#A695FF" Data="M12 31 L12 16 33 9 33 14 Q33 17 30 18 L20 21 20 28 Z"/>
+      <Path Fill="#8066F0" Data="M21 23 L28 21 28 29 Q28 31 25 32 L21 34Z"/>
+     </Canvas></Viewbox><TextBlock Text="Folio" FontFamily="Segoe UI Semibold" FontSize="26" Margin="9,-4,0,0"/>
+    </StackPanel>
+   </Grid>
+   <Button Grid.Row="1" Name="reset" ToolTip="新建任务  Ctrl + N" Background="#252632" BorderBrush="#363745" BorderThickness="1" Foreground="#F0EFFB" HorizontalContentAlignment="Stretch" Padding="14,0">
+    <DockPanel><TextBlock Style="{StaticResource icon}" Text="&#xE710;" FontSize="14"/><TextBlock Text="新建任务" VerticalAlignment="Center" FontWeight="SemiBold" Margin="11,0,0,0"/></DockPanel>
+   </Button>
+   <DockPanel Grid.Row="2" Margin="9,25,1,8">
+    <TextBlock Text="最近任务" FontSize="13" VerticalAlignment="Center" Foreground="#9294AA"/>
+    <TextBlock Name="historyCount" FontSize="12" Foreground="#9C9CAE" VerticalAlignment="Center" Margin="8,0,0,0"/>
+    <Button HorizontalAlignment="Right" Name="searchOpen" Padding="8,7" ToolTip="搜索历史  Ctrl + F"><TextBlock Style="{StaticResource icon}" Text="&#xE721;" FontSize="14"/></Button>
+   </DockPanel>
+   <Border Name="searchBar" Grid.Row="3" Background="#20212C" CornerRadius="8" Margin="3,0,3,8" Padding="8,3" Visibility="Collapsed">
+    <DockPanel><Button DockPanel.Dock="Right" Name="searchClose" Padding="5"><TextBlock Style="{StaticResource icon}" Text="&#xE711;" FontSize="11"/></Button>
+     <TextBox Name="search" AcceptsReturn="False" TextWrapping="NoWrap" VerticalScrollBarVisibility="Disabled" VerticalContentAlignment="Center" ToolTip="搜索任务或工作区"/></DockPanel>
+   </Border>
+   <ScrollViewer Grid.Row="4" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel Name="history"/></ScrollViewer>
+   <Border Name="laneHead" Grid.Row="5" Margin="6,12,6,6" BorderThickness="0,1,0,0" BorderBrush="#272834" Padding="3,11,0,0">
+    <DockPanel><TextBlock Text="模型" FontSize="13" VerticalAlignment="Center" Foreground="#9294AA"/>
+     <Button Name="manage" HorizontalAlignment="Right" Padding="6,6" ToolTip="接入更多模型"><TextBlock Style="{StaticResource icon}" Text="&#xE710;" FontSize="13"/></Button>
+    </DockPanel>
+   </Border>
+   <StackPanel Name="lanes" Grid.Row="6"/>
+   <StackPanel Grid.Row="7" Margin="0,10,0,0">
+    <Button Name="localTools" Padding="10,8" HorizontalContentAlignment="Left"><StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource icon}" Text="&#xE9F9;" FontSize="15"/><TextBlock Text="本机工具" Margin="11,0,0,0"/></StackPanel></Button>
+    <Button Name="metrics" Padding="10,8" HorizontalContentAlignment="Left" ToolTip="运行分析 · 记忆与费率"><StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource icon}" Text="&#xE9D2;" FontSize="15"/><TextBlock Text="运行分析" Margin="11,0,0,0"/></StackPanel></Button>
+    <DockPanel>
+     <Button Name="motion" DockPanel.Dock="Right" Padding="10,9" ToolTip="切换动画"><TextBlock Name="motionIcon" Style="{StaticResource icon}" Text="&#xE945;" Foreground="#A7ACC4"/></Button>
+     <Button Name="settings" Padding="10,9" HorizontalContentAlignment="Left"><StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource icon}" Text="&#xE713;" FontSize="16"/><TextBlock Text="模型设置" FontSize="14" Margin="10,0,0,0"/></StackPanel></Button>
+    </DockPanel>
+   </StackPanel>
+  </Grid>
+ </Border>
+ <Grid Grid.Column="1">
+  <Grid.RowDefinitions><RowDefinition Height="56"/><RowDefinition/></Grid.RowDefinitions>
+  <Border Name="bar" BorderBrush="#242532" BorderThickness="0,0,0,1" Background="#101117" Padding="18,0,11,0">
+   <DockPanel LastChildFill="False">
+    <Button Name="workspace" VerticalAlignment="Center" Padding="10,8">
+     <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource icon}" Text="&#xE8B7;" FontSize="16"/><TextBlock Name="folder" MaxWidth="207" TextTrimming="CharacterEllipsis" FontWeight="SemiBold" Margin="10,0,10,0"/><TextBlock Style="{StaticResource icon}" Text="&#xE70D;" FontSize="10"/></StackPanel>
+    </Button>
+    <Button Name="refresh" Style="{StaticResource win}" Content="&#xE72C;" ToolTip="连接或刷新 Orca 工作区" FontSize="13" Foreground="#9A9EB2"/>
+    <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+     <Ellipse Name="statusDot" Width="7" Height="7" Fill="#DA9A4C"/><TextBlock Name="connection" Text="连接中" FontSize="13" Foreground="#B5BBCC" Margin="8,0,20,0" VerticalAlignment="Center"/>
+     <Rectangle Fill="#303240" Width="1" Height="16" Margin="0,0,11,0"/>
+     <Button Name="minimize" Style="{StaticResource win}" Content="&#xE921;" ToolTip="最小化"/><Button Name="maximize" Style="{StaticResource win}" Content="&#xE922;" ToolTip="最大化 / 还原"/><Button Name="close" Style="{StaticResource win}" Content="&#xE8BB;" ToolTip="关闭"/>
+    </StackPanel>
+   </DockPanel>
+  </Border>
+  <Grid Name="pageHost" Grid.Row="1">
+   <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="0"/></Grid.ColumnDefinitions>
+   <Grid>
+    <Grid.RowDefinitions><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+    <ScrollViewer Name="page" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+     <Grid Name="home">
+      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+      <Grid Name="hero" ClipToBounds="True" Height="260">
+       <Grid Name="art" IsHitTestVisible="False"/>
+       <Rectangle IsHitTestVisible="False"><Rectangle.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#00101117" Offset=".55"/><GradientStop Color="#55101117" Offset=".76"/><GradientStop Color="#FF101117" Offset="1"/>
+       </LinearGradientBrush></Rectangle.Fill></Rectangle>
+      </Grid>
+      <StackPanel Grid.Row="1" Name="writing" MaxWidth="780">
+       <DockPanel LastChildFill="False" Margin="0,0,0,16">
+      <Border Name="seg" CornerRadius="10" Width="238" HorizontalAlignment="Left" Margin="0" Padding="4" Background="#0D0E15" BorderBrush="#2C2F3C" BorderThickness="1">
+       <Grid Name="modeGrid">
+        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="2"/><ColumnDefinition/><ColumnDefinition Width="2"/><ColumnDefinition/></Grid.ColumnDefinitions>
+        <Button Name="quick" Padding="0,7"/><Button Grid.Column="2" Name="staged" Padding="0,7"/><Button Grid.Column="4" Name="complex" Padding="0,7"/>
+        <Border Name="glow" BorderBrush="#9A84EF" Background="#22795ACC" Opacity="0" BorderThickness="1.3" CornerRadius="8" IsHitTestVisible="False"/>
+       </Grid>
+      </Border>
+        <Button Name="showFlow" DockPanel.Dock="Right" Padding="10,7" Margin="0,0,-8,0" ToolTip="查看执行步骤、更换模型和调整开关" AutomationProperties.Name="模型分工">
+         <StackPanel Orientation="Horizontal">
+          <StackPanel Name="cast" Orientation="Horizontal" VerticalAlignment="Center"/>
+          <TextBlock Text="模型分工" FontSize="14" VerticalAlignment="Center" Margin="10,0,8,0"/>
+          <TextBlock Name="flowArrow" Style="{StaticResource icon}" Text="&#xE76C;" FontSize="11"/>
+         </StackPanel>
+        </Button>
+       </DockPanel>
+       <Border Name="compose" Background="#191A23" CornerRadius="18" BorderBrush="#343544" BorderThickness="1" AllowDrop="True">
+        <StackPanel>
+         <Grid Margin="2,0,2,8">
+          <TextBlock Name="placeholder" Foreground="#9598AF" FontSize="17" Margin="3,4,0,0" IsHitTestVisible="False" Text="描述你要完成的任务，或拖入文件…" TextWrapping="Wrap"/>
+          <TextBox Name="editor" MinHeight="139" MaxHeight="246" FontSize="17" AllowDrop="True" AutomationProperties.Name="任务目标" TextBlock.LineHeight="27"/>
+         </Grid>
+         <Grid Name="criteriaBox" Visibility="Collapsed" Margin="0,4,0,10" ClipToBounds="True">
+          <Border Background="#12131C" CornerRadius="10" Padding="12,10">
+           <StackPanel><DockPanel><TextBlock Text="验收要求" Foreground="#D4CDFD" FontWeight="SemiBold" FontSize="13"/>
+            <StackPanel HorizontalAlignment="Right" Orientation="Horizontal"><Button Name="checkHelp" Padding="5,0" Content="本机检查" FontSize="12"/><Button Name="foldCriteria" Padding="5,2" ToolTip="收起"><TextBlock Style="{StaticResource icon}" Text="&#xE70E;" FontSize="11"/></Button></StackPanel></DockPanel>
+            <Grid Margin="0,5,0,0"><TextBlock Name="criteriaHint" Margin="3,2" Foreground="#898C9F" Text="每行一项，例如 @构建 src/App.csproj 或 @测试 tests/app.test.js" IsHitTestVisible="False" TextWrapping="Wrap"/><TextBox Name="criteria" MinHeight="48" MaxHeight="120" AutomationProperties.Name="验收要求"/></Grid></StackPanel>
+          </Border>
+         </Grid>
+         <ScrollViewer MaxHeight="104" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><WrapPanel Name="attachments"/></ScrollViewer>
+         <DockPanel Margin="-5,8,0,0" LastChildFill="False">
+       <Button Name="start" Tag="action" DockPanel.Dock="Right" Padding="23,13" Foreground="#18142D" ToolTip="Ctrl + Enter">
+        <Button.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#D3C9FF"/><GradientStop Color="#AB97FF" Offset="1"/></LinearGradientBrush></Button.Background>
+        <StackPanel Orientation="Horizontal"><TextBlock Text="开始执行" FontSize="14" FontWeight="Bold"/><TextBlock Margin="10,0,0,0" Style="{StaticResource icon}" Text="&#xE72A;" FontSize="16"/></StackPanel>
+       </Button>
+          <Button Name="attach" Padding="10,9" ToolTip="选择文件，也可拖入文件夹或粘贴截图">
+           <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource icon}" Text="&#xE723;" FontSize="16"/><TextBlock Text="附件" Margin="7,0,0,0"/></StackPanel>
+          </Button>
+          <Button Name="requirements" ToolTip="展开或收起验收要求"><StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource icon}" Text="&#xE9D5;"/><TextBlock Name="criteriaTitle" Text="验收要求" Margin="7,0,0,0"/></StackPanel></Button>
+          <Button Name="review" ToolTip="预览任务、附件路径与分工" AutomationProperties.Name="发送预览"><StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource icon}" Text="&#xE890;"/><TextBlock Text="预览" Margin="7,0,0,0"/></StackPanel></Button>
+         </DockPanel>
+        </StackPanel>
+       </Border>
+       <DockPanel Margin="5,13,5,0">
+        <TextBlock Name="budget" Foreground="#9EA1B5" FontSize="13"/>
+        <TextBlock Name="charCount" HorizontalAlignment="Right" FontSize="13" Foreground="#9396AA"/>
+       </DockPanel>
+       <StackPanel Name="examples" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,16,0,0">
+        <TextBlock Text="试一试" Foreground="#979BB3" VerticalAlignment="Center" Margin="0,0,14,0"/>
+        <Button Name="exampleTable" Content="汇总订单" Background="#20222E" Foreground="#D2D6E9" Padding="15,8" ToolTip="按门店求和 · 本机运行"/>
+        <Button Name="exampleJson" Content="整理 JSON" Background="#20222E" Foreground="#D2D6E9" Padding="15,8" Margin="8,0" ToolTip="保留数值精度 · 本机运行"/>
+        <Button Name="exampleCalc" Content="计算折扣" Background="#20222E" Foreground="#D2D6E9" Padding="15,8" ToolTip="精确计算 · 本机运行"/>
+       </StackPanel>
+       <TextBlock Name="footnote" Foreground="#FFB78E" TextWrapping="Wrap" Margin="5,12,5,0" FontSize="13"/>
+      </StackPanel>
+     </Grid>
+    </ScrollViewer>
+   </Grid>
+   <Border Name="flowPanel" Grid.Column="1" Visibility="Collapsed" Background="#14151C" BorderBrush="#262835" BorderThickness="1,0,0,0">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+     <StackPanel Name="choose" Margin="22,25,22,20">
+      <DockPanel>
+       <Button Name="hideFlow" DockPanel.Dock="Right" Padding="8" ToolTip="收起模型分工"><TextBlock Style="{StaticResource icon}" Text="&#xE711;" FontSize="13"/></Button>
+       <TextBlock Name="flowName" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="#EBEBFA"/>
+      </DockPanel>
+      <TextBlock Name="intro" FontSize="13" TextWrapping="Wrap" Foreground="#989BAF" Margin="0,7,0,8" LineHeight="21"/>
+      <CheckBox Name="adaptive" Content="按需调度" IsChecked="True" Margin="0,6,0,4" ToolTip="关闭后使用原来的固定流程"/>
+      <Grid Name="costPanel" Margin="0,6,0,6">
+       <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+       <TextBlock Text="调用上限" VerticalAlignment="Center" FontSize="13"/>
+       <Slider Name="cap" Grid.Column="1" Minimum="1" Maximum="6" Value="3" IsSnapToTickEnabled="True" TickFrequency="1" Margin="10,0"/>
+       <TextBlock Name="capText" Grid.Column="2" VerticalAlignment="Center" FontSize="13"/>
+      </Grid>
+      <StackPanel Name="route" Margin="-6,9,-6,16"/>
+      <Border Name="optionsBorder" BorderThickness="0,1,0,0" BorderBrush="#2C2D3B" Padding="0,11,0,0">
+       <StackPanel Name="optionList">
+        <CheckBox Name="modules" Content="本机制作 HTML / Office" IsChecked="True" FontSize="13" Margin="0,6" ToolTip="支持部分独立网页、动画、计算器、Word 短文和 3 至 8 页 PPT。本机组装并检查，图文成果会送给支持看图的复核模型。关闭后使用常规任务流程。"/>
+        <CheckBox Name="fastText" Content="精简纯文字任务" IsChecked="True" FontSize="13" Margin="0,8" ToolTip="对明确的纯文字任务使用精简提示。接口类型由模型设置决定。"/>
+        <Button Name="batchHelp" Padding="0,6" FontSize="13" HorizontalContentAlignment="Left" Content="本机处理 · 查看示例" ToolTip="查看本机转换、汇总、去重和批量生成示例"/>
+        <CheckBox Name="expert" Content="争议时裁决" FontSize="13" Margin="0,8" ToolTip="仅在存在具体争议时调用，最多一次"/>
+        <TextBlock Name="judgeNote" Foreground="#B2A7E7" Margin="0,8" FontSize="13"/>
+        <CheckBox Name="repair" Margin="0,8" Content="允许一次返工" FontSize="13" ToolTip="发现明确缺陷时修正和复核各一次"/>
+        <CheckBox Name="confirmPlan" Content="执行前确认" FontSize="13" Margin="0,8" ToolTip="先查看前序结果，再确认是否实施"/>
+        <TextBlock Name="quickNote" Foreground="#BABAD0" FontSize="13" TextWrapping="Wrap" Margin="0,8"/>
+        <TextBlock Name="tipLine" TextWrapping="Wrap" FontSize="12" Foreground="#9295AB" Margin="0,15,0,0"/>
+        <DockPanel Margin="-3,6,0,0" LastChildFill="False">
+         <Button Name="storeTeam" Visibility="Collapsed" FontSize="13" Padding="4,6" Foreground="#BCABFF" Content="记住分工" ToolTip="保存此模式的模型和开关"/>
+         <Button Name="resetTeam" DockPanel.Dock="Right" Visibility="Collapsed" Padding="4,6" Foreground="#A3A6B9" FontSize="13" Content="恢复默认"/>
+        </DockPanel>
+       </StackPanel>
+      </Border>
+     </StackPanel>
+    </ScrollViewer>
+   </Border>
+  </Grid>
+  <Grid Grid.Row="1" Name="reader" Visibility="Collapsed">
+   <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="270"/></Grid.ColumnDefinitions>
+   <Border Grid.Column="1" BorderThickness="1,0,0,0" BorderBrush="#2A2C37" Background="#15161E" Padding="18,25">
+    <StackPanel>
+     <TextBlock Text="执行进度" FontWeight="SemiBold" FontSize="17" Margin="4,0,0,8"/>
+     <Button Name="remember" HorizontalAlignment="Left" Background="#282936" Visibility="Collapsed" Content="记住正文"/>
+     <StackPanel Name="progress" Margin="0,7,0,17"/>
+     <Border BorderBrush="#2F313C" Padding="4,15,0,0" BorderThickness="0,1,0,0">
+      <TextBlock Name="elapsed" Foreground="#B0B1C4" FontSize="13"/>
+     </Border>
+    </StackPanel>
+   </Border>
+   <Grid Name="readMain" MaxWidth="920" Margin="32,23,32,24">
+   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+   <StackPanel>
+    <DockPanel>
+     <Button Name="back" DockPanel.Dock="Right" Content="返回草稿" Padding="10,6"/>
+     <TextBlock Name="taskTitle" FontSize="24" FontWeight="Bold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+    </DockPanel>
+    <DockPanel Margin="1,9,2,17">
+
+     <TextBlock Name="meta" Foreground="#A7AABE" TextTrimming="CharacterEllipsis"/>
+    </DockPanel>
+   </StackPanel>
+
+   <DockPanel Grid.Row="2" LastChildFill="False" Margin="0,1,0,11">
+    <Button Name="resultTab" Padding="14,7" Content="交付结果"/>
+    <Button Name="processTab" Padding="14,7" Content="执行记录"/>
+    <Button Name="original" Padding="14,7" Content="任务资料"/>
+    <Button Name="copy" DockPanel.Dock="Right" ToolTip="复制未经格式化的完整结果"><StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource icon}" Text="&#xE8C8;" FontSize="13"/><TextBlock Text="复制结果" Margin="7,0,0,0"/></StackPanel></Button>
+   </DockPanel>
+   <ScrollViewer Grid.Row="3" Name="eventsScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel Name="events" Margin="0,0,4,0"/></ScrollViewer>
+   <StackPanel Grid.Row="4">
+    <TextBlock Name="warning" TextWrapping="Wrap" MaxHeight="59" Margin="2,11,2,10" Foreground="#FFAC95"/>
+    <DockPanel LastChildFill="False">
+     <Button Name="saveAnswer" Content="保存结果" Background="#282936" Margin="0,0,5,0"/>
+     <Button Name="reuse" Content="作为新草稿" Background="#282936"/><Button Name="export" Content="导出记录" Margin="5,0,0,0"/>
+     <Button Name="approve" DockPanel.Dock="Right" Style="{StaticResource primary}" Background="#7460CC" Content="确认并继续" Margin="8,0,0,0" Visibility="Collapsed"/>
+     <Button Name="stop" DockPanel.Dock="Right" Background="#3C2431" Foreground="#FFABB0" Content="停止后续调用"/>
+     <Button Name="remove" DockPanel.Dock="Right" Foreground="#FC999A" Content="删除记录"/>
+    </DockPanel>
+   </StackPanel>
+  </Grid>
+ </Grid></Grid>
+ <Border Name="dropHint" Visibility="Collapsed" IsHitTestVisible="False" Grid.ColumnSpan="2" Background="#F3151522" CornerRadius="18" Margin="14" BorderThickness="2" BorderBrush="#B19AF8">
+  <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center"><TextBlock Style="{StaticResource icon}" Text="&#xE8E5;" FontSize="42" HorizontalAlignment="Center" Foreground="#B6A7FF"/><TextBlock Text="松开以添加到任务" FontSize="23" FontWeight="Bold" Margin="0,16,0,0"/><TextBlock Text="文件和文件夹将作为本机路径附加" FontSize="14" HorizontalAlignment="Center" Foreground="#A8AEC0" Margin="0,8,0,0"/></StackPanel>
+ </Border>
+</Grid></Window>

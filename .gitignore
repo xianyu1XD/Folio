@@ -1,0 +1,16 @@
+/out/
+/dist/
+*.bin
+*.log
+*.user
+*.suo
+*.pfx
+*.pem
+*.key
+*.zip
+.env*
+node_modules/
+__pycache__/
+.vs/
+.idea/
+.vscode/
