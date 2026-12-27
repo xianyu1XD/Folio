@@ -46,7 +46,7 @@ try {
             throw "Tests failed ($($job.ExitCode))"
         }
         $lines = @(Get-Content "$lab\report.txt" -Encoding UTF8)
-        if ($lines.Count -lt 67) { throw 'Incomplete suite.' }
+        if ($lines.Count -lt 73) { throw 'Incomplete suite.' }
         if ($Benchmark) { Get-Content "$lab\benchmark.csv" -Encoding UTF8 }
         Write-Output "$($lines.Count) checks passed. Report in $lab"
     }

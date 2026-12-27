@@ -12,7 +12,7 @@ try {
     $allowed = @(
         '\.(editorconfig|gitattributes|gitignore)', 'build\.ps1',
         '(README|CONTRIBUTING|SECURITY)\.md', '\.github/workflows/windows\.yml',
-        'docs/(Home\.png|Orders\.png|START\.txt|ARCHITECTURE\.md|DEPENDENCIES\.md|RELEASE\.md)',
+        'docs/(Team\.png|Collaboration\.png|Home\.png|Orders\.png|START\.txt|ARCHITECTURE\.md|DEPENDENCIES\.md|RELEASE\.md)',
         'assets/(Folio\.ico|((Luna|Sol)(Land|Sky|Orb)|Astra(Sky|Rings|Orb)|Mist)\.png)',
         'src/([A-Za-z]+\.cs|ui\.xaml|prefs\.xaml)', 'tests/([A-Za-z]+Tests|Tests|Benchmark)\.cs',
         'adapters/(folio-paper\.py|player\.cjs|(motion|studio)-kit\.js)',

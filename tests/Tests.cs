@@ -149,6 +149,7 @@ partial class Blackboard {
   }
   fixedTests=false;await TestBatch(report);await TestDirectText(report);await TestSmart(report);
   await TestCommunity(report);
+  await TestCollaboration(report);
   if(args.Contains("--benchmark"))await Benchmark(report);
   if(args.Contains("--browser"))await TestModules(report);
   if(args.Contains("--office")||args.Contains("--localtest"))await QualityTest(report);
