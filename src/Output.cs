@@ -22,10 +22,10 @@ using System.Windows.Documents;
 partial class Blackboard {
  static void InlinesFor(Paragraph p,string s){
   int pos=0;
-  foreach(Match part in Regex.Matches(s,@"(\*\*[^*\n]{1,500}\*\*|`[^`\n]{1,500}`)")){
+  foreach(Match part in Regex.Matches(s,@"\*\*(?<bold>[^*\n]{1,500})\*\*|`(?<code>[^`\n]+)`|(?i:<(?<tag>strong|b)>(?<bold>[^<\n]+)</\k<tag>>)")){
    if(pos<part.Index)p.Inlines.Add(new Run(s.Substring(pos,part.Index-pos)));
-   string value=part.Value;bool code=value[0]=='`';int d=code?1:2;
-   var t=new Run(value.Substring(d,value.Length-2*d));
+   bool code=part.Groups["code"].Success;
+   var t=new Run(part.Groups[code?"code":"bold"].Value);
    if(code){t.FontFamily=new FontFamily("Cascadia Mono, Consolas, Microsoft YaHei UI");t.Background=B("#25253B");t.Foreground=B("#BDACFF");}
    else t.FontWeight=FontWeights.SemiBold;
    p.Inlines.Add(t);pos=part.Index+part.Length;

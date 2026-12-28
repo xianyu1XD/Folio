@@ -156,8 +156,10 @@ partial class Blackboard {
    Session=reuse,RequestedModel=actor.Model,RequestedEffort=actor.Effort,Started=Clock(),Phase=reuse==null?"建立会话":"准备交接"};
   run.Events.Add(entry);changed();
   try{
+   var timer=System.Diagnostics.Stopwatch.StartNew();
    if(ConnectionFor(actor)!=null||testing&&actor.Key=="codex"&&TextAllowed&&FastText(run,FastJob(run))){
     await DirectTurn(entry,actor,prompt);
+    if(kind==Quick)Note(run,"API 请求至完整回复 "+timer.ElapsedMilliseconds+" ms（含网络与生成）");
     return entry;
    }
    var ch=Channel(actor);
@@ -165,8 +167,10 @@ partial class Blackboard {
     entry.Session=await Task.Run(()=>ch.Open());
     Need(!run.Events.Any(x=>x!=entry&&x.Session==entry.Session),"Orca 返回了重复会话，已停止交接。");
    }
+   long opened=timer.ElapsedMilliseconds;
    CheckStop();entry.Phase="等待回复";entry.Dispatched=true;changed();
    entry.Raw=await Task.Run(()=>ch.Send(entry.Session,prompt));
+   if(kind==Quick&&ch is OrcaChannel)Note(run,"Orca 建立会话 "+opened+" ms · 发送至读取完整回复 "+(timer.ElapsedMilliseconds-opened)+" ms");
    CheckStop();entry.Detail=Plain(entry.Raw);entry.Phase="回复完成";
    return entry;
   }finally{

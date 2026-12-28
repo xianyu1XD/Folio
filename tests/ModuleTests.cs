@@ -175,7 +175,12 @@ partial class Blackboard {
   run=Draft();await Execute();
   Need(run.State=="已完成"&&run.Events[0].Finished>=run.Events[1].Started&&run.Events.Count(e=>e.Dispatched)==3,"实时设计交接 "+run.Error);
   log.Add("流式协作 · 主绘完成前启动环境绘制，共享时钟及完整函数包装通过，交付前三屏复核");
-  fakeText=request=>reply(request[0].Contains("铺满全屏")?sky:design.Replace("625","620")+"\n"+subject.Substring(header.Length));
+  ready.Reset();
+  fakeText=request=>{
+   if(request[0].Contains("铺满全屏")){ready.Set();return reply(sky);}
+   Need(ready.Wait(5000),"未交接预告设计");
+   return reply(design.Replace("625","620")+"\n"+subject.Substring(header.Length));
+  };
   run=Draft();await Execute();
   Need(run.Artifact==null&&run.Error.Contains("不一致"),"实时设计冲突 "+run.Error);
   simulatedHeader=null;

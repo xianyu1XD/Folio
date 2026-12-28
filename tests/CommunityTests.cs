@@ -38,6 +38,21 @@ partial class Blackboard {
   ExpectRejection(()=>ContentFrom("{\"choices\":[{\"finish_reason\":\"stop\",\"message\":{\"role\":\"assistant\",\"tool_calls\":[{}],\"content\":\"text\"}}]}"),"tool call");
   report.Add("本机模型设置 · 加密读写、远程协议、截断与工具调用拦截");
   profiles=Defaults();editor.Clear();records.Clear();Display();
+  foreach(int index in new[]{0,1}){
+   profiles[index]=p;
+   var person=Resolve(Quick,DirectSeat,ids[index]);
+   foreach(bool disabled in new[]{false,true}){
+    int calls=0;string sent=null;
+    fakeText=turns=>{calls++;sent=turns.Single();return Json().DeserializeObject(Json().Serialize(new{sent=true,text="示例回复"}));};
+    run=new Record{Mode=Quick,Goal="简单描述一下光电效应",Team=new[]{person},NoDirect=disabled};
+    await Execute();
+    Need(run.State==Replied&&calls==1&&run.Events.Single().DirectHttp&&run.Trace.Contains("API 请求")&&(sent==run.Goal)==!disabled,"quick API "+run.Error);
+    run.Files=new[]{"a.txt"};Need(!FastText(run,null),"attachment");
+   }
+   profiles=Defaults();fakeText=null;
+   report.Add("单次问答 · "+ids[index]+" 原文、开关、附件与计时通过");
+  }
+  Need(ShortQuestion("什么是光电效应")&&!ShortQuestion("为什么项目编译报错")&&!ShortQuestion("介绍一下最新版本"),"question scope");
   await TestTransport(report);
  }
 }

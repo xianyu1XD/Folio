@@ -33,6 +33,12 @@ partial class Blackboard {
   testPrefs=root;File.WriteAllText(IOPath.Combine(root,"ui.xaml"),"offline fixture");
   fixedTests=true;Modes(Standard);
   var report=new List<string>();
+  var formattedReply=(RichTextBox)Formatted("正文<strong>重点</strong> **加粗** `<strong>代码</strong>`\n```html\n<strong>示例</strong>\n```");
+  var paragraphs=formattedReply.Document.Blocks.Cast<System.Windows.Documents.Paragraph>().ToArray();
+  var spans=paragraphs[0].Inlines.Cast<System.Windows.Documents.Run>().ToArray();
+  Need(spans[1].Text=="重点"&&spans[1].FontWeight==System.Windows.FontWeights.SemiBold&&spans[3].Text=="加粗"&&
+   spans.Last().Text=="<strong>代码</strong>"&&((System.Windows.Documents.Run)paragraphs[1].Inlines.FirstInline).Text=="<strong>示例</strong>","inline emphasis");
+  report.Add("回复排版 · HTML 和 Markdown 加粗，行内代码与代码块保留标签");
   scope=new Workspace{Id="ws",Name="My Workspace",Folder=root};scopes=new[]{scope};Connection();
   Render("Blackboard",1200,824);
   editor.Text="草稿保持";criteria.Text="验收";

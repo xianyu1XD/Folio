@@ -13,7 +13,7 @@ partial class Blackboard {
  void AdaptiveOptions(){
   bool on=AdaptiveOn,hard=mode==Complex;
   Q<CheckBox>("modules").Visibility=Show(on&&ActorKey(mode,OwnerSeat)=="codex");
-  Q<CheckBox>("fastText").Visibility=Show(mode==Quick?ActorKey(Quick,DirectSeat)=="codex":on&&!hard&&ActorKey(mode,OwnerSeat)=="codex");
+  Q<CheckBox>("fastText").Visibility=Show(mode==Quick?(ActorKey(Quick,DirectSeat)=="codex"||ActorKey(Quick,DirectSeat)=="dsh"):on&&!hard&&ActorKey(mode,OwnerSeat)=="codex");
   Q<TextBlock>("budget").Tag=null;Q<Button>("batchHelp").Visibility=Show(on&&!hard);
   Q<CheckBox>("adaptive").Visibility=Show(mode!=Quick);
   Q<Grid>("costPanel").Visibility=Show(on);

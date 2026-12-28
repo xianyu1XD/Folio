@@ -18,14 +18,19 @@ partial class Blackboard {
   return Regex.IsMatch(first,@"(?i)^(?:请|帮我|请帮我)?(?:闭卷|纯文字题|纯文本题|只(?:写|输出|返回|给出)\s*(?:CSS\b|HTML\b|JSON\b|SQL\b|代码|文本|文字|一个数字|答案|结果)|(?:翻译|润色|改写|总结|概括|提炼|校对|缩写|扩写)(?:下列|下面|以下|这段|[：:])|把(?:下列|这段|以下|下面).{0,18}翻译|(?:用|根据|仅使用|只用)(?:题目|题内|给定|下面|以下)(?:信息|文字|文本|内容|材料)|(?:计算|求解|解答)(?:下面|以下|[：:])|(?:translate|summarize|proofread|rewrite)\s+(?:this|the following)\b)")||
    Regex.IsMatch(first,@"只(?:允许)?使用题内|仅根据给出的文字");
  }
+ static bool ShortQuestion(string goal){
+  string q=(goal??"").Trim();
+  if(q.Length<3||q.Length>180||Regex.IsMatch(q,@"(?i)[\r\n/\\@]|文件|目录|项目|工程|工作区|仓库|代码|命令|终端|环境|本机|本地|安装|运行|执行|编译|测试|报错|日志|配置|修改|创建|生成|制作|保存|导出|查询|搜索|联网|网页|网站|下载|上传|打开|读取|查看|检查|修复|刚才|上次|以上|这个|这些|当前|现在|今天|最新|实时|近期|最近|价格|天气|新闻|版本|JSON|FOLIO|附件|截图|\w+\.[a-z]"))return false;
+  return Regex.IsMatch(q,@"(?i)^(?:请帮我|请|帮我)?\s*(?:(?:简单|简要|通俗地?)?(?:描述|介绍|解释|说明|讲解|概述|简述|说说)(?:一下|下)?|什么是|何为|为什么|what is\s+|explain\s+).+|^.+(?:是什么|是什么意思|有什么区别)[？?。]?$");
+ }
  static bool FastText(Record r,Job job){
   bool quick=Kind(r)==Quick;
-  if(!quick&&(!r.Adaptive||Kind(r)!=Standard)||r.NoDirect||r.Team==null||!r.Team.Any(x=>x.Seat==(quick?DirectSeat:OwnerSeat)&&x.Key=="codex"))return false;
+  if(!quick&&(!r.Adaptive||Kind(r)!=Standard)||r.NoDirect||r.Team==null||!r.Team.Any(x=>x.Seat==(quick?DirectSeat:OwnerSeat)&&(x.Key=="codex"||quick&&x.Key=="dsh")))return false;
   if(job!=null)return job.Planned;
   if(r.Files.Length!=0)return false;
   if((r.Criteria??"").Split('\n').Any(x=>x.Trim()!=""&&!Regex.IsMatch(x.Trim(),@"^@(计算|JSON|包含|不含|行数)\s")))return false;
   if(Regex.IsMatch(r.Goal??"",@"(?i)演示文稿|幻灯片|(?<![a-z])(pptx?|powerpoint|word|docx)(?![a-z])"))return false;
-  return TextIntent(r.Goal);
+  return TextIntent(r.Goal)||quick&&String.IsNullOrWhiteSpace(r.Criteria)&&ShortQuestion(r.Goal);
  }
  readonly Dictionary<string,List<string>> conversations=new Dictionary<string,List<string>>();
  Func<string[],object> fakeText;
