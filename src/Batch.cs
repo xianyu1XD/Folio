@@ -41,6 +41,7 @@ partial class Blackboard {
    bool table=kind=="tsv"||kind=="csv";
    if(table&&Regex.IsMatch(result,@"(?m)(^|[,\t])""?[\s]*[=+@-]")&&MessageBox.Show(w,"有单元格可能被电子表格程序解释为公式。仅在信任数据来源时保存。","保存原始数据",MessageBoxButton.YesNo,MessageBoxImage.Warning,MessageBoxResult.No)!=MessageBoxResult.Yes)return;
    File.WriteAllText(dlg.FileName,result,new UTF8Encoding(table));
+   run.SavedPath=dlg.FileName;Save();FollowView();
   }catch(Exception e){MessageBox.Show(w,e.Message,"未保存");}
  }
  static string PromptTemplate(Job job,Sheet t){

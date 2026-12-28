@@ -20,6 +20,7 @@ using System.Windows.Shell;
 partial class Blackboard {
  public class Entry {
   public int Cached=-1;public decimal? Fee;
+  public string Timing;
   public string PartKey,ContentHash;public int Step,Model,InputTokens,OutputTokens;public string UsedModel;public bool Dispatched,DirectHttp;
   public string Seat,AgentName,AgentKey,Phase,Brief;
   public long Started,Finished;
@@ -28,7 +29,11 @@ partial class Blackboard {
  public class Record {
   public string Id=Guid.NewGuid().ToString("N"),Time=DateTime.Now.ToString("MM/dd  HH:mm"),Workspace,Goal,Criteria,State="执行中",Error="";
   public bool Staged,Expert,Repair,UseCodex;
-  public string Mode,WorkspaceKey,Gate="";
+  public string ParentId,BaseFile,SavedPath,WorkFolder,PriorGoal;
+  public bool ChatOnly,FileChat,NewOutput;
+  public string OutputDir;
+  public string[] AddedFiles=new string[0];
+  public string Work,Mode,WorkspaceKey,Gate="";
   public long Started,Finished;
   public bool Confirm,Adaptive,NoDirect,NoModules;public string Artifact,ArtifactHash,ModuleType,VisionProof,RetryPart,RetryIssue;
   public int Limit,AnswerIndex=-1;
@@ -178,6 +183,7 @@ partial class Blackboard {
  const string Replied="已回复";
  const string OldStatusError="回复缺少有效的 FOLIO_STATUS 或对应说明，未继续。";
  static bool PlainReply(Record r){
+  if(r.ChatOnly&&r.Events.Count==1){var msg=r.Events[0];return msg.Dispatched&&msg.Phase=="回复完成"&&!String.IsNullOrWhiteSpace(msg.Detail);}
   if(r.Mode!=Quick||r.Adaptive||r.Files==null||r.Files.Length!=0||!String.IsNullOrWhiteSpace(r.Criteria)||
      r.Events==null||r.Events.Count!=1||r.Artifact!=null||!String.IsNullOrEmpty(r.Checks)||
      Regex.IsMatch(r.Goal??"",@"(?i)\bJSON\b|只(?:输出|返回|给出).*JSON"))return false;
@@ -265,7 +271,7 @@ partial class Blackboard {
  async Task Execute(){
   try{
    run.Started=Clock();string invalid=Preflight(run);Need(invalid=="",invalid);
-   var job=FastJob(run);var plan=PlanFor(run);var paper=PaperFor(run);if(LocalCommand(run))await OnlyChecks();else if(await Replay()){}else if(paper!=null)await PublishPaper(paper);else if(LocalData(job))await ExactRun(job);else if(job!=null)await RunBatch(job);else if(plan!=null)await BuildParts(plan);else if(run.Adaptive)await AdaptiveRun();else switch(Kind(run)){
+   var job=FastJob(run);var plan=PlanFor(run);var paper=PaperFor(run);if(run.ChatOnly)await ContinueChat();else if(run.ParentId!=null)await FileFollow();else if(LocalCommand(run))await OnlyChecks();else if(await Replay()){}else if(paper!=null)await PublishPaper(paper);else if(LocalData(job))await ExactRun(job);else if(job!=null)await RunBatch(job);else if(plan!=null)await BuildParts(plan);else if(run.Adaptive)await AdaptiveRun();else switch(Kind(run)){
     case Quick:await Direct();break;
     case Standard:await Staged();break;
     case Complex:await Challenge();break;
@@ -278,6 +284,6 @@ partial class Blackboard {
    CheckStop();CheckDeliverable(run);run.State=PlainReply(run)?Replied:"已完成";run.Active=-1;
   }catch(OperationCanceledException){run.State="已停止";run.Error=run.Events.All(x=>x.Raw!=null)?"已取消后续步骤，之前的成果已保留。":"已停止等待和后续调用。已发送的请求可能仍会执行，请在服务端核对。";}
   catch(Exception ex){run.State="已暂停";run.Error=ex.Message;}
-  conversations.Clear();run.Finished=Clock();try{Observe(run);}catch{writeIssue="本次分析未保存。";}changed();
+  ReleaseThreads();conversations.Clear();run.Finished=Clock();try{Observe(run);}catch{writeIssue="本次分析未保存。";}changed();
  }
 }

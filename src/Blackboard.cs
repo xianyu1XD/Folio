@@ -144,7 +144,8 @@ partial class Blackboard {
   if(list.Children.Count>0)((Button)list.Children[0]).Focus();
  }
  void Attach(IEnumerable<string> paths){
-  if(reading||busy||paths==null)return;
+  if(busy||paths==null)return;
+  if(reading){if(CanFollowAttach())AddReplyFiles(paths);return;}
   int added=0,invalid=0;
   foreach(string path in paths){
    try{
@@ -157,7 +158,7 @@ partial class Blackboard {
   DrawFiles();Sync();
  }
  void ReleaseClip(string path){
-  if(testing||saveError!=""||files.Contains(path)||records.Any(x=>x.Files.Contains(path)))return;
+  if(testing||saveError!=""||files.Contains(path)||replyFiles.Values.Any(group=>group.Contains(path))||records.Any(x=>x.Files.Contains(path)))return;
   if(IOPath.GetDirectoryName(path)!=IOPath.Combine(local,"clips")||!Regex.IsMatch(IOPath.GetFileName(path),@"^截图-[0-9a-f]{32}\.png$"))return;
   try{File.Delete(path);}catch{}
  }
@@ -215,11 +216,15 @@ partial class Blackboard {
   if(invalid!=""){Notice(invalid);return;}
   if(!testing&&!ConfirmSend(pending,job))return;
   try{if(!PrepareChecks(pending))return;}catch(Exception err){Notice(err.Message);return;}
+  await StartRecord(pending,false);
+ }
+ async Task StartRecord(Record pending,bool follow){
+  if(!follow)pending.WorkFolder=scope==null?null:scope.Folder;
   run=pending;workspaceId=scope==null?"":scope.Id;
   Search(false);
-  records.Insert(0,run);if(records.Count>20){var old=records[20];records.RemoveAt(20);Save();foreach(var file in old.Files)ReleaseClip(file);}
-  busy=true;reading=true;stopped=false;editor.Clear();criteria.Clear();files.Clear();DrawFiles();
-  Q<Grid>("criteriaBox").Visibility=Visibility.Collapsed;
+  records.Insert(0,run);if(records.Count>20){var old=records[20];records.RemoveAt(20);DiscardReply(old.Id);Save();foreach(var file in old.Files)ReleaseClip(file);}
+  busy=true;reading=true;stopped=false;
+  if(!follow){editor.Clear();criteria.Clear();files.Clear();DrawFiles();Q<Grid>("criteriaBox").Visibility=Visibility.Collapsed;}
   changed=()=>{Save();Display();};
   try{await Execute();}finally{busy=false;Save();Display();}
  }
@@ -227,7 +232,7 @@ partial class Blackboard {
   try{
    if(!e.Data.GetDataPresent(DataFormats.FileDrop))return;
    e.Handled=true;
-   bool ok=!busy&&!reading&&(e.AllowedEffects&DragDropEffects.Copy)!=0;
+   bool ok=!busy&&(!reading||CanFollowAttach())&&(e.AllowedEffects&DragDropEffects.Copy)!=0;
    e.Effects=ok?DragDropEffects.Copy:DragDropEffects.None;
    bool dropped=e.RoutedEvent==DragDrop.PreviewDropEvent;
    Q<Border>("dropHint").Visibility=Show(!dropped&&ok);
@@ -249,7 +254,7 @@ partial class Blackboard {
   w.StateChanged+=(s,e)=>{bool full=w.WindowState==WindowState.Maximized;Q<Button>("maximize").Content=full?"\uE923":"\uE922";Q<Grid>("frame").Margin=new Thickness(full?SystemParameters.WindowResizeBorderThickness.Left+4:0);};
   editor=Q<TextBox>("editor");criteria=Q<TextBox>("criteria");
   if(!testing){Restore();LoadProfiles();ReadExtensions();ReadSchemes();ReadJournal();}
-  SetupVisual();SetupReader();
+  SetupVisual();SetupReader();InitFollow();w.Closed+=(s,e)=>CloseServer();
   Click("exampleTable",()=>Example(0));Click("exampleJson",()=>Example(1));Click("exampleCalc",()=>Example(2));
   Click("localTools",LocalTools);
   Click("settings",()=>OpenSettings(0));
@@ -278,7 +283,7 @@ partial class Blackboard {
   });
   Click("copy",()=>{try{Clipboard.SetText(Result(run));Q<TextBlock>("warning").Text=run.State==Replied?"已复制模型回复。":"已复制最终结果。";}catch{MessageBox.Show(w,"剪贴板被占用。");}});
   Click("export",Export);
-  Click("remove",()=>{if(MessageBox.Show(w,"删除这条本机记录及仅供它使用的粘贴截图？Orca 会话和源文件将保留。","删除记录",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)==MessageBoxResult.Yes){records.Remove(run);Save();foreach(var file in run.Files)ReleaseClip(file);reading=false;Display();}});
+  Click("remove",()=>{if(MessageBox.Show(w,"删除这条本机记录及仅供它使用的粘贴截图？Orca 会话和源文件将保留。","删除记录",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)==MessageBoxResult.Yes){records.Remove(run);DiscardReply(run.Id);Save();foreach(var file in run.Files)ReleaseClip(file);reading=false;Display();}});
   editor.TextChanged+=(s,e)=>Sync();criteria.TextChanged+=(s,e)=>Sync();
   w.AddHandler(DragDrop.PreviewDragEnterEvent,new DragEventHandler(Drop),true);
   w.AddHandler(DragDrop.PreviewDragOverEvent,new DragEventHandler(Drop),true);
@@ -290,16 +295,16 @@ partial class Blackboard {
    if(Keyboard.Modifiers!=ModifierKeys.Control||busy)return;
    if(e.Key==Key.F){e.Handled=true;Search(true);return;}
    if(e.Key==Key.N){e.Handled=true;New(null);return;}
-   if(reading||Q<TextBox>("search").IsKeyboardFocusWithin)return;
+   if(Q<TextBox>("search").IsKeyboardFocusWithin||reading&&(!CanFollowAttach()||e.Key!=Key.V))return;
    if(e.Key==Key.Enter){e.Handled=true;await Begin();}
    else if(e.Key==Key.V)try{
     if(Clipboard.ContainsFileDropList()){e.Handled=true;Attach(Clipboard.GetFileDropList().Cast<string>());}
     else if(Clipboard.ContainsImage()){e.Handled=true;Paste(Clipboard.GetImage());}
-   }catch{Notice("无法读取剪贴板。");}
+   }catch{if(reading)Q<TextBlock>("warning").Text="无法读取剪贴板。";else Notice("无法读取剪贴板。");}
   };
   w.Closing+=(s,e)=>{if(busy){e.Cancel=true;Q<TextBlock>("warning").Text="任务正在执行，请先停止后续调用。";return;}
-   if(!testing&&(files.Count>0||editor.Text!=""||criteria.Text!="")&&MessageBox.Show(w,"草稿尚未发送，关闭将丢弃这份草稿。继续关闭？","Folio",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)!=MessageBoxResult.Yes){e.Cancel=true;return;}
-   var old=files;files=new List<string>();foreach(var f in old)ReleaseClip(f);
+   if(!testing&&(files.Count>0||editor.Text!=""||criteria.Text!=""||replyFiles.Values.Any(x=>x.Count>0)||replyDrafts.Values.Any(x=>!String.IsNullOrWhiteSpace(x)))&&MessageBox.Show(w,"草稿尚未发送，关闭将丢弃这份草稿。继续关闭？","Folio",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)!=MessageBoxResult.Yes){e.Cancel=true;return;}
+   var old=files;files=new List<string>();old.AddRange(replyFiles.Values.SelectMany(x=>x));replyFiles.Clear();foreach(var f in old)ReleaseClip(f);
   };
   ChooseMode(Standard,true);Display();
  }

@@ -47,10 +47,8 @@ partial class Blackboard {
    }
   }catch{return null;}
  }
- void DrawFiles(){
-  Reframe(true);
-  var host=Q<WrapPanel>("attachments");int count=host.Children.Count;host.Children.Clear();
-  foreach(var path in files){
+ void DrawChips(WrapPanel host,List<string> paths,int count,bool reply){
+  foreach(var path in paths){
    string f=path;var line=new StackPanel{Orientation=Orientation.Horizontal};
    var thumb=Thumb(f,74);
    if(thumb!=null){
@@ -59,10 +57,15 @@ partial class Blackboard {
    }else line.Children.Add(Icon(Directory.Exists(f)?"\uE8B7":"\uE8A5",16,blue));
    var name=Label(FileName(f),13,ink);name.Margin=new Thickness(8,0,5,0);name.MaxWidth=compact?156:211;line.Children.Add(name);
    var remove=PlainButton(Icon("\uE711",10,muted));remove.Padding=new Thickness(6,8,6,8);remove.ToolTip="移除附件";
-   remove.Click+=(s,e)=>{files.Remove(f);Notice(saveError);ReleaseClip(f);DrawFiles();Sync();};line.Children.Add(remove);
+   remove.Click+=(s,e)=>{paths.Remove(f);ReleaseClip(f);if(reply)DrawReplyFiles();else{Notice(saveError);DrawFiles();Sync();}};line.Children.Add(remove);
    var chip=Block(line,"#222531",grey,9,new Thickness(thumb==null?10:4,4,4,4));chip.ToolTip=f;chip.Margin=new Thickness(1,2,7,4);host.Children.Add(chip);
    if(host.Children.Count>count)Enter(chip,0,5);
   }
+ }
+ void DrawFiles(){
+  Reframe(true);
+  var host=Q<WrapPanel>("attachments");int count=host.Children.Count;host.Children.Clear();
+  DrawChips(host,files,count,false);
   if(files.Count>0&&extensions.Count>0){
    string invalid=Preflight(Draft());if(invalid!="")Notice(invalid);
   }
@@ -151,7 +154,7 @@ partial class Blackboard {
   PaintReader(change||lastActivity!=activity&&tab==1);lastActivity=activity;
   var warning=Q<TextBlock>("warning");
   warning.Text=saveError+(run.State==Replied?"已收到模型回复，未验收。请自行核对内容和执行结果。":run.Error!=""?"后续调用已停止。可展开执行记录核对已有成果。":gate?"已停在实施前。确认后才会发送下一步。":busy?(stopped?"正在停止，等待当前请求返回…":"切换标签可查看前序成果。Orca 中如有授权提示，请先处理。"):
-   run.Artifact!=null?BudgetNote(run)+(run.VisionProof!=null?" · 成品图复核通过":" · 双屏验收通过"):run.Batch=="本机构建与测试"?BudgetNote(run):!String.IsNullOrEmpty(run.Batch)?BudgetNote(run)+"。"+run.Checks:run.Adaptive?(run.Checks==""?"未指定本机检查。":"本机检查已通过。")+(run.Events.Any(x=>x.Seat==Review)?"已独立复核。":"未独立复核。"):kind==Standard?"验收清单已通过。关键数字与实际文件建议抽查。":kind==Complex?"已按选定方案完成独立验证。":kind==Quick?"单轮交付，未经独立审查。":"已完成本次协作。");
+   run.ParentId!=null?"文件位置已确认。请打开成品核对内容。":run.Artifact!=null?BudgetNote(run)+(run.VisionProof!=null?" · 成品图复核通过":" · 双屏验收通过"):run.Batch=="本机构建与测试"?BudgetNote(run):!String.IsNullOrEmpty(run.Batch)?BudgetNote(run)+"。"+run.Checks:run.Adaptive?(run.Checks==""?"未指定本机检查。":"本机检查已通过。")+(run.Events.Any(x=>x.Seat==Review)?"已独立复核。":"未独立复核。"):kind==Standard?"验收清单已通过。关键数字与实际文件建议抽查。":kind==Complex?"已按选定方案完成独立验证。":kind==Quick?"单轮交付，未经独立审查。":"已完成本次协作。");
   warning.Foreground=B(run.Error!=""||saveError!=""?"#FC9A94":muted);warning.ToolTip=run.Error!=""?run.Error:warning.Text;
   PinButton();
   Q<Button>("approve").Visibility=Show(gate);Q<Button>("approve").IsEnabled=gate&&!stopped;
@@ -162,6 +165,7 @@ partial class Blackboard {
   Q<Button>("saveAnswer").Content=recoverable?"本机重组":run.Artifact==null?"保存结果":"打开作品";
   Q<Button>("saveAnswer").ToolTip=recoverable?"从已有回复重新组装并验收，不会调用任何模型。":null;
   Q<Button>("saveAnswer").Visibility=Show(final!=""||recoverable);Q<Button>("copy").Visibility=Show(final!="");Q<Button>("remove").Visibility=Show(!busy);Q<Button>("reuse").Visibility=Show(!busy);Q<Button>("back").Visibility=Show(!busy);
+  FollowView();
   if(change||busy&&tab==1&&expanded.Count==0)Q<ScrollViewer>("eventsScroll").ScrollToTop();
  }
  void PaintReader(bool animate){

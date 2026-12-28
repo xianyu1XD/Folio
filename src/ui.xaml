@@ -265,13 +265,52 @@
    <ScrollViewer Grid.Row="3" Name="eventsScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel Name="events" Margin="0,0,4,0"/></ScrollViewer>
    <StackPanel Grid.Row="4">
     <TextBlock Name="warning" TextWrapping="Wrap" MaxHeight="59" Margin="2,11,2,10" Foreground="#FFAC95"/>
-    <DockPanel LastChildFill="False">
+    <Border Name="followBox" Visibility="Collapsed" Background="#20212E" BorderBrush="#3B3D52" BorderThickness="1" CornerRadius="13" Margin="0,0,0,11" Padding="13,9,9,9">
+     <DockPanel>
+      <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,6">
+       <StackPanel.Resources>
+        <Style TargetType="RadioButton">
+         <Setter Property="Foreground" Value="#A9AABC"/><Setter Property="FontSize" Value="13"/>
+         <Setter Property="Cursor" Value="Hand"/><Setter Property="Margin" Value="0,0,6,0"/>
+         <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="RadioButton">
+          <Border Name="chip" Background="Transparent" CornerRadius="7" Padding="10,5">
+           <ContentPresenter/>
+          </Border>
+          <ControlTemplate.Triggers>
+           <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="chip" Property="Background" Value="#323449"/></Trigger>
+           <Trigger Property="IsChecked" Value="True"><Setter TargetName="chip" Property="Background" Value="#3D365F"/><Setter Property="Foreground" Value="#E4DCFF"/></Trigger>
+           <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".45"/></Trigger>
+          </ControlTemplate.Triggers>
+         </ControlTemplate></Setter.Value></Setter>
+        </Style>
+       </StackPanel.Resources>
+       <RadioButton Name="followChat" Content="仅对话" IsChecked="True" ToolTip="只读分析对话和本轮附件"/>
+       <RadioButton Name="followEdit" Content="修改文件" ToolTip="基于原成品或本轮上传的文件修改"/>
+       <RadioButton Name="followNew" Content="新建文件" ToolTip="沿用上文，按新要求生成独立文件，格式可不同"/>
+      </StackPanel>
+      <ScrollViewer Name="followStrip" DockPanel.Dock="Top" Visibility="Collapsed" MaxHeight="99" Margin="0,0,0,5" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+       <WrapPanel Name="followFiles"/>
+      </ScrollViewer>
+      <Button Name="followAttach" DockPanel.Dock="Left" Padding="7,7" Margin="0,0,8,0" VerticalAlignment="Bottom" Background="#303246" Foreground="#CEC5FF" ToolTip="添加图片或文件，也可以拖入或按 Ctrl+V 粘贴" AutomationProperties.Name="添加续聊附件">
+       <TextBlock Style="{StaticResource icon}" Text="&#xE710;" FontSize="16"/>
+      </Button>
+      <Button Name="followSend" DockPanel.Dock="Right" Style="{StaticResource primary}" Content="发送" Padding="14,8" ToolTip="Ctrl + Enter 发送，Enter 换行" IsEnabled="False" VerticalAlignment="Bottom"/>
+      <Grid>
+       <TextBlock Name="followHint" Text="继续追问或修改回复…" Foreground="#9C9FB5" IsHitTestVisible="False" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+       <TextBox Name="followInput" VerticalContentAlignment="Center" MinHeight="35" MaxHeight="112" MaxLength="8000" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="继续对话"/>
+      </Grid>
+     </DockPanel>
+    </Border>
+    <WrapPanel>
+     <WrapPanel.Resources><Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Setter Property="Padding" Value="6,7"/><Setter Property="FontSize" Value="13"/></Style></WrapPanel.Resources>
+     <Button Name="previous" Content="上一轮" Foreground="#B4A4FF" Visibility="Collapsed"/>
      <Button Name="saveAnswer" Content="保存结果" Background="#282936" Margin="0,0,5,0"/>
+     <Button Name="locate" Content="打开所在文件夹" ToolTip="在资源管理器中定位文件" Margin="0,0,5,0" Visibility="Collapsed"/>
      <Button Name="reuse" Content="作为新草稿" Background="#282936"/><Button Name="export" Content="导出记录" Margin="5,0,0,0"/>
      <Button Name="approve" DockPanel.Dock="Right" Style="{StaticResource primary}" Background="#7460CC" Content="确认并继续" Margin="8,0,0,0" Visibility="Collapsed"/>
      <Button Name="stop" DockPanel.Dock="Right" Background="#3C2431" Foreground="#FFABB0" Content="停止后续调用"/>
      <Button Name="remove" DockPanel.Dock="Right" Foreground="#FC999A" Content="删除记录"/>
-    </DockPanel>
+    </WrapPanel>
    </StackPanel>
   </Grid>
  </Grid></Grid>
